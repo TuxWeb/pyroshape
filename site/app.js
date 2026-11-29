@@ -1,4 +1,4 @@
-import { content } from './content.js?v=footer-affiliation';
+import { content } from './content.js?v=app-guide-prompt';
 
 const languageLinks = [...document.querySelectorAll('[data-language]')];
 const phaseButtons = [...document.querySelectorAll('[data-phase]')];

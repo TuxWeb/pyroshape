@@ -84,9 +84,9 @@ Build the application from its lockfiles, validate the exact artifact, and check
 
 ## Work with Codex or Claude Code
 
-Open the project directory in your coding agent and start with its `AGENTS.md`. A standalone app includes the [starter instructions](apps/skeleton/AGENTS.md) and [delivery workflow](apps/skeleton/SKILL.md). When working in this repository, use the [repository instructions](AGENTS.md) and [Pyroshape app skill](skills/pyroshape-app/SKILL.md). The [demo](apps/demo/README.md) shows authenticated CRUD for projects and tasks.
+When starting an app with a coding agent, describe what the app should do and use the [Pyroshape app guide](skills/pyroshape-app/references/application.md#start-from-the-skeleton) as a reference. It covers the starter, how to wire up Core, and how to verify the app locally. The guide works as a Markdown reference for any agent that can read it.
 
-For a new app, ask the agent to run the starter's [verification checks](apps/skeleton/README.md#verification) before adding domain routes, migrations, or UI.
+Once the project exists, open its directory in your agent and use its `AGENTS.md`. A standalone app includes the [starter instructions](apps/skeleton/AGENTS.md) and [delivery workflow](apps/skeleton/SKILL.md). Run the starter's [verification checks](apps/skeleton/README.md#verification) before adding the first feature. The [demo](apps/demo/README.md) shows authenticated CRUD for projects and tasks. When contributing to Core, use the [repository instructions](AGENTS.md) and [Pyroshape app skill](skills/pyroshape-app/SKILL.md).
 
 Both the [framework checkout](CLAUDE.md) and the [starter](apps/skeleton/CLAUDE.md) provide a `CLAUDE.md` that imports the corresponding `AGENTS.md` for Claude Code. See [Claude Code's instructions for importing files](https://code.claude.com/docs/en/memory#import-additional-files).
 

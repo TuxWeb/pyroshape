@@ -13,6 +13,7 @@ Core uses Slim and PHP-DI for routing and dependency injection. It provides JSON
 
 ## For developers and coding agents
 
+- [Pyroshape app guide](https://raw.githubusercontent.com/TuxWeb/pyroshape/main/skills/pyroshape-app/references/application.md): Start from the skeleton, integrate Core and the SPA, and verify the app.
 - [Repository instructions](https://raw.githubusercontent.com/TuxWeb/pyroshape/main/AGENTS.md): Rules for Core, the bundled apps, and releases.
 - [Starter instructions](https://raw.githubusercontent.com/TuxWeb/pyroshape/main/apps/skeleton/AGENTS.md): Guidance for apps scaffolded from the starter.
 - [Core contracts](https://raw.githubusercontent.com/TuxWeb/pyroshape/main/skills/pyroshape-app/references/core-contracts.md): Authentication, session behavior, and app extension points.
