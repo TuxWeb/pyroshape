@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "12de25e1a833bab289199cbaf6c51f15",
+    "content-hash": "2237445b53be218d30ddda7aa2b0699f",
     "packages": [
         {
             "name": "fig/http-message-util",
@@ -1345,11 +1345,11 @@
         },
         {
             "name": "tuxweb-it/pyroshape",
-            "version": "0.10.0",
+            "version": "0.11.0",
             "dist": {
                 "type": "path",
                 "url": "../..",
-                "reference": "a21ae9f4fd2bb7ac4df78865e36d1c0fe87ed536"
+                "reference": "e6ea8033ed8c6d45607c254d5f8154dd8338abe2"
             },
             "require": {
                 "ext-openssl": "*",

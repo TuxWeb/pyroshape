@@ -69,7 +69,7 @@ php -S 127.0.0.1:8080 -t public public/index.php
 Install [`tuxweb-it/pyroshape` from Packagist](https://packagist.org/packages/tuxweb-it/pyroshape) by running this command from your app directory.
 
 ~~~sh
-composer require 'tuxweb-it/pyroshape:^0.10.0'
+composer require 'tuxweb-it/pyroshape:^0.11.0'
 ~~~
 
 Commit your app's Composer lockfile to pin the framework revision. The [starter's app class](apps/skeleton/src/App.php) shows how an app extends the framework.
@@ -115,6 +115,8 @@ The [TOTP HTTP test](tests/auth_totp.php) uses a disposable SQLite database by d
 Stage new PHP files first, then run `php scripts/add-php-headers.php` from a Git checkout to add the project signature and MIT notice to tracked PHP files. The script excludes `vendor/` at every depth and keeps existing signatures. Use `php scripts/add-php-headers.php --check` to list files that still need a header.
 
 ## Releases
+
+**0.11.0** updates the PHP and frontend dependencies. Check the raised Composer minimums before upgrading. An existing 0.10.0 database needs no migration for this release. [Release notes](docs/releases/v0.11.0.md) · [Changelog](CHANGELOG.md)
 
 **0.10.0** adds optional TOTP sign-in, enrollment and recovery, and coordinated refresh-session revocation. Apply the additive auth migration before enabling TOTP. The release notes list the migration for each database, the affected tables, and the steps to deploy and verify the feature. [Pyroshape 0.10.0 release notes](docs/releases/v0.10.0.md)
 
