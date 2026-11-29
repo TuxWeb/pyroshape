@@ -84,7 +84,12 @@ Build the application from its lockfiles, validate the exact artifact, and check
 
 ## Work with Codex or Claude Code
 
-When starting an app with a coding agent, describe what the app should do and use the [Pyroshape app guide](skills/pyroshape-app/references/application.md#start-from-the-skeleton) as a reference. It covers the starter, how to wire up Core, and how to verify the app locally. The guide works as a Markdown reference for any agent that can read it.
+Open the folder where you want to create the app in Codex, Claude Code, or another coding agent. Copy this prompt and replace `[your idea]` with a sentence describing your app and what you want it to do first.
+
+```text
+Build a SPA for [your idea] with Pyroshape. Start from apps/skeleton, reuse the included sign-in, and get the first useful feature working locally.
+Follow the Pyroshape app guide at https://github.com/TuxWeb/pyroshape/blob/main/skills/pyroshape-app/references/application.md#start-from-the-skeleton
+```
 
 Once the project exists, open its directory in your agent and use its `AGENTS.md`. A standalone app includes the [starter instructions](apps/skeleton/AGENTS.md) and [delivery workflow](apps/skeleton/SKILL.md). Run the starter's [verification checks](apps/skeleton/README.md#verification) before adding the first feature. The [demo](apps/demo/README.md) shows authenticated CRUD for projects and tasks. When contributing to Core, use the [repository instructions](AGENTS.md) and [Pyroshape app skill](skills/pyroshape-app/SKILL.md).
 
