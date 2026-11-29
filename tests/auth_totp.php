@@ -122,7 +122,7 @@ function totpHttpCookie(ResponseInterface $response, string $name): string
 
 function totpHttpCode(string $secret, int $timestamp): string
 {
-    return TOTP::create($secret)->at($timestamp);
+    return TOTP::createFromSecret($secret, new AuthTotpTestClock())->at($timestamp);
 }
 
 function totpHttpWrongCode(string $correct): string

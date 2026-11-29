@@ -253,13 +253,13 @@
     <LoadingState label="Loading session..." />
   {:else if !$session.authenticated}
     <EmptyState title="Not signed in" description="Sign in to manage this project.">
-      <a class="inline-flex h-10 items-center justify-center rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground shadow-sm hover:bg-primary/90" href="/login">
+      <a class="inline-flex h-10 items-center justify-center rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground shadow-xs hover:bg-primary/90" href="/login">
         Go to login
       </a>
     </EmptyState>
   {:else if invalidProjectId}
     <EmptyState title="Project not found" description="The project URL does not include a valid project id.">
-      <a class="inline-flex h-10 items-center justify-center rounded-lg border border-border bg-white px-4 text-sm font-medium text-foreground shadow-sm hover:bg-muted" href="/projects">
+      <a class="inline-flex h-10 items-center justify-center rounded-lg border border-border bg-white px-4 text-sm font-medium text-foreground shadow-xs hover:bg-muted" href="/projects">
         View projects
       </a>
     </EmptyState>
@@ -267,7 +267,7 @@
     <LoadingState label="Loading project..." />
   {:else if error}
     <EmptyState title={errorStatus === 404 ? 'Project not found' : 'Project unavailable'} description={error}>
-      <a class="inline-flex h-10 items-center justify-center rounded-lg border border-border bg-white px-4 text-sm font-medium text-foreground shadow-sm hover:bg-muted" href="/projects">
+      <a class="inline-flex h-10 items-center justify-center rounded-lg border border-border bg-white px-4 text-sm font-medium text-foreground shadow-xs hover:bg-muted" href="/projects">
         View projects
       </a>
     </EmptyState>
@@ -352,7 +352,7 @@
                 <div class="grid gap-3 p-4 hover:bg-muted/40 sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:items-center">
                   <label class="flex items-center gap-3 text-sm font-medium">
                     <input
-                      class="h-4 w-4 rounded border-input text-primary focus:ring-4 focus:ring-primary/20"
+                      class="h-4 w-4 rounded-sm border-input text-primary focus:ring-4 focus:ring-primary/20"
                       type="checkbox"
                       checked={task.completed}
                       disabled={savingTaskId === task.id}
@@ -380,7 +380,7 @@
                   <div class="flex flex-wrap gap-2 sm:justify-end">
                     <Button
                       variant="secondary"
-                      class="h-9 px-3"
+                      class="h-9"
                       disabled={savingTaskId === task.id || deletingTaskId === task.id}
                       onclick={() => saveTaskTitle(task)}
                     >
@@ -388,7 +388,7 @@
                     </Button>
                     <Button
                       variant="danger"
-                      class="h-9 px-3"
+                      class="h-9"
                       disabled={deletingTaskId === task.id || savingTaskId === task.id}
                       onclick={() => (taskToDelete = task)}
                     >

@@ -4,7 +4,7 @@
   let { class: className = '', children }: { class?: string; children?: Snippet } = $props();
 </script>
 
-<div class={`overflow-hidden rounded-lg border border-border bg-white shadow-sm ${className}`}>
+<div class={`overflow-hidden rounded-lg border border-border bg-white shadow-xs ${className}`}>
   <div class="overflow-x-auto">
     <table class="w-full text-left text-sm text-foreground">
       {@render children?.()}

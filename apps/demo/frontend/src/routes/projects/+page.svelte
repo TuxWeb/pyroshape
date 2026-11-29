@@ -136,7 +136,7 @@
     <LoadingState label="Loading session..." />
   {:else if !$session.authenticated}
     <EmptyState title="Not signed in" description="Sign in to manage projects.">
-      <a class="inline-flex h-10 items-center justify-center rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground shadow-sm hover:bg-primary/90" href="/login">
+      <a class="inline-flex h-10 items-center justify-center rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground shadow-xs hover:bg-primary/90" href="/login">
         Go to login
       </a>
     </EmptyState>
@@ -202,14 +202,14 @@
                   <td class="px-4 py-3">
                     <div class="flex justify-end gap-2">
                       <a
-                        class="inline-flex h-9 items-center justify-center rounded-lg border border-border bg-white px-3 text-sm font-medium text-foreground shadow-sm hover:bg-muted"
+                        class="inline-flex h-9 items-center justify-center rounded-lg border border-border bg-white px-3 text-sm font-medium text-foreground shadow-xs hover:bg-muted"
                         href={`/projects/${project.id}`}
                       >
                         Open
                       </a>
                       <Button
                         variant="danger"
-                        class="h-9 px-3"
+                        class="h-9"
                         disabled={deletingId === project.id}
                         onclick={() => (projectToDelete = project)}
                       >

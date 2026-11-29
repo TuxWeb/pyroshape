@@ -30,10 +30,10 @@
 </script>
 
 <div class="min-h-screen bg-background text-foreground">
-  <header class="sticky top-0 z-40 border-b border-border bg-white/95 shadow-sm backdrop-blur">
+  <header class="sticky top-0 z-40 border-b border-border bg-white/95 shadow-xs backdrop-blur-sm">
     <nav class="mx-auto flex min-h-16 w-full max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
       <a href="/" class="flex min-w-0 items-center gap-3">
-        <span class="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-primary text-sm font-bold text-primary-foreground shadow-sm">P</span>
+        <span class="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-primary text-sm font-bold text-primary-foreground shadow-xs">P</span>
         <span class="grid min-w-0">
           <span class="truncate text-sm font-semibold sm:text-base">Pyroshape Demo</span>
           <span class="hidden truncate text-xs text-muted-foreground sm:block">Slim API + SvelteKit SPA</span>
@@ -53,11 +53,11 @@
       <div class="flex items-center gap-2">
         {#if $session.authenticated}
           <span class="hidden max-w-[14rem] truncate text-sm text-muted-foreground lg:block">{$session.email}</span>
-          <Button variant="light" type="button" class="hidden h-9 px-3 sm:inline-flex" disabled={loggingOut} onclick={signOut}>
+          <Button variant="light" type="button" class="hidden h-9 sm:inline-flex" disabled={loggingOut} onclick={signOut}>
             {loggingOut ? 'Logging out...' : 'Logout'}
           </Button>
           <button
-            class="rounded-lg border border-border bg-white p-2 text-muted-foreground shadow-sm hover:bg-primary-50 hover:text-primary md:hidden"
+            class="rounded-lg border border-border bg-white p-2 text-muted-foreground shadow-xs hover:bg-primary-50 hover:text-primary md:hidden"
             type="button"
             aria-label="Toggle navigation"
             onclick={() => (mobileNavOpen = !mobileNavOpen)}
@@ -66,7 +66,7 @@
           </button>
         {:else}
           <a class="rounded-lg px-3 py-2 text-sm font-medium text-muted-foreground hover:bg-primary-50 hover:text-primary" href="/login">Login</a>
-          <a class="rounded-lg bg-primary px-3 py-2 text-sm font-medium text-primary-foreground shadow-sm hover:bg-primary-800" href="/register">Register</a>
+          <a class="rounded-lg bg-primary px-3 py-2 text-sm font-medium text-primary-foreground shadow-xs hover:bg-primary-800" href="/register">Register</a>
         {/if}
       </div>
     </nav>

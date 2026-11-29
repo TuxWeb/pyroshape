@@ -1,11 +1,38 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
+
+@theme {
+  --color-border: hsl(214 32% 91%);
+  --color-input: hsl(214 32% 91%);
+  --color-ring: hsl(192 82% 34%);
+  --color-background: hsl(210 40% 98%);
+  --color-foreground: hsl(222 47% 11%);
+  --color-primary: #118bac;
+  --color-primary-50: #f5f8f9;
+  --color-primary-100: #e9f0f2;
+  --color-primary-200: #cde4ea;
+  --color-primary-300: #94e0f5;
+  --color-primary-400: #61d1f0;
+  --color-primary-500: #2ec2eb;
+  --color-primary-600: #14a8d1;
+  --color-primary-700: #118bac;
+  --color-primary-800: #0d6982;
+  --color-primary-900: #094b5d;
+  --color-primary-950: #0b2e37;
+  --color-primary-foreground: hsl(0 0% 100%);
+  --color-accent: hsl(32 95% 44%);
+  --color-accent-foreground: hsl(0 0% 100%);
+  --color-muted: hsl(210 40% 96%);
+  --color-muted-foreground: hsl(215 16% 47%);
+  --color-destructive: hsl(347 77% 50%);
+  --color-destructive-foreground: hsl(0 0% 100%);
+  --font-sans: Inter, ui-sans-serif, system-ui, sans-serif;
+  --shadow-soft: 0 10px 30px rgb(15 23 42 / 0.06);
+}
 
 @layer base {
   :root {
-    color: theme(colors.foreground);
-    background: theme(colors.background);
+    color: var(--color-foreground);
+    background: var(--color-background);
     font-synthesis: none;
     text-rendering: optimizeLegibility;
   }
@@ -22,5 +49,17 @@
 
   a {
     color: inherit;
+  }
+
+  button:not(:disabled),
+  [role='button']:not(:disabled) {
+    cursor: pointer;
+  }
+}
+
+@layer components {
+  /* Keep defaults below utility classes so callers can override them. */
+  .button {
+    @apply inline-flex h-10 px-4 shadow-xs;
   }
 }

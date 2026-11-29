@@ -21,7 +21,7 @@
 </script>
 
 <button
-  class={`inline-flex h-10 items-center justify-center gap-2 rounded-lg px-4 text-sm font-medium shadow-sm transition focus:outline-none focus:ring-4 disabled:pointer-events-none disabled:opacity-50 ${variants[variant]} ${className}`}
+  class={`button items-center justify-center gap-2 rounded-lg text-sm font-medium transition focus:outline-hidden focus:ring-4 disabled:pointer-events-none disabled:opacity-50 ${variants[variant]} ${className}`}
   {type}
   {...attributes}
 >
