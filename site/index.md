@@ -4,7 +4,7 @@ Pyroshape is TuxWeb's MIT-licensed PHP backend for single-page applications. It 
 
 ## Start a project
 
-- For an existing PHP 8.5+ app, run `composer require 'tuxweb-it/pyroshape:^0.11.0'`. Extend the Core `App` class and register JSON endpoints in `setupAppRoutes()`. [Pyroshape 0.11.0 release and upgrade notes](https://github.com/TuxWeb/pyroshape/releases/tag/v0.11.0)
+- In a PHP 8.5+ app, run `composer require tuxweb-it/pyroshape` to install the latest stable release compatible with your project. Extend the Core `App` class and register JSON endpoints in `setupAppRoutes()`. [Latest release and upgrade notes](https://github.com/TuxWeb/pyroshape/releases/latest)
 - For a new app, follow the [starter guide](https://github.com/TuxWeb/pyroshape/tree/main/apps/skeleton). The starter includes SvelteKit, TypeScript, shadcn-svelte, and PostgreSQL setup. MariaDB is also supported. You can use a different frontend with the same API.
 - Give your coding agent your app idea. Ask it to start from `apps/skeleton`, reuse the included sign-in, and get the first useful feature working locally. Follow the [Pyroshape app guide](https://github.com/TuxWeb/pyroshape/blob/main/skills/pyroshape-app/references/application.md#start-from-the-skeleton).
 
