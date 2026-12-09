@@ -343,6 +343,10 @@ if (($authenticated['authenticated'] ?? false) !== true) {
     totpHttpFail('TOTP completion did not authenticate');
 }
 $sessionCookie = totpHttpCookie($success, $loginCookieName);
+$loginCookieHeader = array_find($success->getHeader('Set-Cookie'), static fn (string $header): bool => str_starts_with($header, $loginCookieName . '='));
+if ($loginCookieHeader === null || stripos($loginCookieHeader, '; expires=') === false) {
+    totpHttpFail('TOTP login must preserve the Remember me choice from the password step');
+}
 $tokenCount = (int) $pdo->query('SELECT COUNT(*) FROM auth_tokens WHERE revocation_time IS NULL')->fetchColumn();
 if ($tokenCount !== 1) {
     totpHttpFail("Expected exactly one refresh session after TOTP login, found $tokenCount");

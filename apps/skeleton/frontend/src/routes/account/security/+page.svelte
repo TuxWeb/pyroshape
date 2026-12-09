@@ -195,7 +195,7 @@
         <form class="grid gap-4" onsubmit={submit}>
           {#if action.name === 'confirm'}
             <h2 class="text-lg font-semibold">Confirm your authenticator</h2>
-            <AuthenticatorSetup provisioningUri={action.flow.provisioningUri} manualKey={action.flow.manualKey} />
+            <AuthenticatorSetup provisioningUri={action.flow.provisioningUri} />
             <AuthenticatorCode label="Code from the new authenticator" bind:value={code} />
           {:else}
             {#if action.name === 'disable'}

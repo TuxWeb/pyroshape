@@ -14,6 +14,7 @@
   let pending = $state<PendingLogin>();
   let email = $state('');
   let password = $state('');
+  let rememberMe = $state(false);
   let code = $state('');
   let error = $state('');
   let submitting = $state(false);
@@ -44,7 +45,7 @@
     try {
       const result = await apiJson<LoginResult>(pending ? '/api/auth/login/totp' : '/api/auth/login', {
         method: 'POST',
-        body: JSON.stringify(pending ? { flowId: pending.flowId, code } : { email, password })
+        body: JSON.stringify(pending ? { flowId: pending.flowId, code } : { email, password, rememberMe })
       });
       password = '';
 
@@ -99,6 +100,10 @@
         <FormField label="Password">
           <Input bind:value={password} type="password" autocomplete="current-password" required />
         </FormField>
+        <label class="flex items-center gap-2 text-sm text-foreground">
+          <input type="checkbox" bind:checked={rememberMe} class="size-4 accent-primary" />
+          Remember me
+        </label>
       {/if}
 
       <ErrorMessage message={error} />

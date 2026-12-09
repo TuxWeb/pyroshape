@@ -59,8 +59,8 @@ return [
                 'algorithm' => 'HS256',
                 'iss' => 'pyroshape',
                 'time_skew' => 30,
-                'expire' => 7776000,
-                'auto_refresh' => 1814400,
+                'expire' => 30 * 86400,
+                'auto_refresh' => 5 * 86400,
             ],
             'jwt_access_token' => [
                 'key' => (string) getenv('PYROSHAPE_JWT_ACCESS_KEY'),

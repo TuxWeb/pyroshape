@@ -5,7 +5,7 @@ export type AuthenticatedSession = Session & { authenticated: true };
 
 export type AuthFlow = { flowId: string; expiresAt: string };
 export type PendingLogin = AuthFlow & { authenticated: false; next: 'totp_required' };
-export type Provisioning = AuthFlow & { provisioningUri: string; manualKey: string };
+export type Provisioning = AuthFlow & { provisioningUri: string };
 
 export type TotpStatus = {
   enrollmentAvailable: boolean;
@@ -17,12 +17,12 @@ export type TotpStatus = {
 type FactorChange = TotpStatus & { reauthenticationRequired: true };
 type FactorChangeWithRecoveryCode = FactorChange & { recoveryCode: string };
 
-function post<T>(action: string, body: Record<string, string>): Promise<T> {
+function post<T>(action: string, body: Record<string, string | boolean>): Promise<T> {
   return apiJson<T>(`/api/auth/${action}`, { method: 'POST', body: JSON.stringify(body) });
 }
 
-export const signIn = (email: string, password: string) =>
-  post<AuthenticatedSession | PendingLogin>('login', { email, password });
+export const signIn = (email: string, password: string, rememberMe: boolean) =>
+  post<AuthenticatedSession | PendingLogin>('login', { email, password, rememberMe });
 
 export const verifySignIn = (flowId: string, code: string) =>
   post<AuthenticatedSession>('login/totp', { flowId, code });

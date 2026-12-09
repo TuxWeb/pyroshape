@@ -267,7 +267,7 @@ class AuthService
     {
         $response = $this->setLoginCookie(
             $response,
-            $session['refresh']->getTokenJWT(),
+            $session['refresh'],
             $session['access']->getTokenJWT(),
             $rememberMe
         );
@@ -391,6 +391,10 @@ class AuthService
             $accessToken->loadAccessTokenFromJWT($bundle['accessToken']);
             $accessClaims = $accessToken->getToken();
 
+            if ($bundle['refreshExpiresAt'] !== null && $this->shouldRotateRefreshToken($bundle['refreshExpiresAt'])) {
+                return $this->refreshSession($request, $response);
+            }
+
             if ($this->statelessSessions()) {
                 return [
                     'authenticated' => true,
@@ -405,7 +409,7 @@ class AuthService
 
             return ['authenticated' => true, 'response' => $response] + $this->safeUserFields($refreshContext['user']);
         } catch (ExpiredException) {
-            return $this->refreshExpiredAccessToken($request, $response);
+            return $this->refreshSession($request, $response);
         } catch (Throwable) {
             return $this->unauthenticated($response, $this->requestHasLoginCookie($request));
         }
@@ -519,7 +523,7 @@ class AuthService
     /**
      * @return array<string, mixed>
      */
-    private function refreshExpiredAccessToken(ServerRequestInterface $request, ResponseInterface $response): array
+    private function refreshSession(ServerRequestInterface $request, ResponseInterface $response): array
     {
         $clearInvalidCookie = true;
         try {
@@ -531,12 +535,12 @@ class AuthService
             $stateless = $this->statelessSessions();
             $result = $this->users()->withLockedUser(
                 $session->userId,
-                function (?array $user) use ($context, $session, $stateless): array {
+                function (?array $user) use ($context, $session): array {
                     $this->requireStoredRefreshSession($session, true);
                     $this->requireActiveRefreshUser($user);
 
                     $refresh = $context['refreshToken'];
-                    if ($stateless && $this->shouldAutoRefreshRefreshToken($refresh->getToken())) {
+                    if ($this->shouldRotateRefreshToken((int) $refresh->getToken()->exp)) {
                         $refresh = $this->rotateRefreshToken($refresh, $session);
                     }
 
@@ -545,7 +549,7 @@ class AuthService
             );
             $response = $this->setLoginCookie(
                 $response,
-                $result['refresh']->getTokenJWT(),
+                $result['refresh'],
                 $result['access']->getTokenJWT(),
                 $bundle['rememberMe']
             );
@@ -638,7 +642,7 @@ class AuthService
     }
 
     /**
-     * @return array{refreshToken: string, accessToken: string, rememberMe: bool}
+     * @return array{refreshToken: string, accessToken: string, rememberMe: bool, refreshExpiresAt: ?int}
      */
     private function readCookieBundle(ServerRequestInterface $request): array
     {
@@ -665,21 +669,27 @@ class AuthService
             'refreshToken' => $bundle['refreshToken'],
             'accessToken' => $bundle['accessToken'],
             'rememberMe' => ($bundle['rememberMe'] ?? false) === true,
+            'refreshExpiresAt' => is_int($bundle['refreshExpiresAt'] ?? null) ? $bundle['refreshExpiresAt'] : null,
         ];
     }
 
     private function setLoginCookie(
         ResponseInterface $response,
-        string $refreshJwt,
+        RefreshToken $refreshToken,
         string $accessJwt,
         bool $persistent = false
     ): ResponseInterface
     {
         $cookie = $this->loginCookieSettings($persistent);
+        $refreshExpiration = (int) $refreshToken->getToken()->exp;
+        if ($persistent) {
+            $cookie['options']['expires'] = min($cookie['options']['expires'] ?? $refreshExpiration, $refreshExpiration);
+        }
         $payload = json_encode([
-            'refreshToken' => $refreshJwt,
+            'refreshToken' => $refreshToken->getTokenJWT(),
             'accessToken' => $accessJwt,
             'rememberMe' => $persistent,
+            'refreshExpiresAt' => $refreshExpiration,
         ], JSON_THROW_ON_ERROR);
         if (!is_string($payload)) {
             throw new JsonException('Failed to encode login cookie payload');
@@ -794,15 +804,12 @@ class AuthService
         $auth = $this->authSettings();
         $mode = $auth['sessionMode'] ?? $auth['mode'] ?? null;
 
-        if (is_string($mode)) {
-            return strtolower(trim($mode)) === 'stateless';
+        $mode = is_string($mode) ? strtolower(trim($mode)) : null;
+        if ($mode === 'stateful' || $mode === 'stateless') {
+            return $mode === 'stateless';
         }
 
-        if (array_key_exists('validateRefreshTokenOnEveryRequest', $auth)) {
-            return ($auth['validateRefreshTokenOnEveryRequest'] ?? true) === false;
-        }
-
-        return true;
+        return ($auth['validateRefreshTokenOnEveryRequest'] ?? false) !== true;
     }
 
     private function storeRefreshTokenForUser(int $userId, RefreshToken $refreshToken): void
@@ -817,7 +824,7 @@ class AuthService
         );
     }
 
-    private function shouldAutoRefreshRefreshToken(\stdClass $refreshClaims): bool
+    private function shouldRotateRefreshToken(int $expiresAt): bool
     {
         $settings = $this->settings();
         $refreshSettings = $settings['jwt_refresh_token'] ?? [];
@@ -825,7 +832,9 @@ class AuthService
             return false;
         }
 
-        $autoRefresh = $refreshSettings['auto_refresh'] ?? $refreshSettings['autoRefresh'] ?? 0;
+        $ttl = $refreshSettings['expire'] ?? $refreshSettings['ttl'] ?? RefreshToken::DEFAULT_TTL;
+        $autoRefresh = $refreshSettings['auto_refresh'] ?? $refreshSettings['autoRefresh']
+            ?? min(RefreshToken::DEFAULT_AUTO_REFRESH_WINDOW, intdiv((int) $ttl, 6));
         if (!is_int($autoRefresh) && !(is_string($autoRefresh) && ctype_digit($autoRefresh))) {
             return false;
         }
@@ -835,9 +844,9 @@ class AuthService
             return false;
         }
 
-        $secondsToExpire = (int) $refreshClaims->exp - time();
+        $secondsToExpire = $expiresAt - time();
 
-        return $secondsToExpire > 0 && ($secondsToExpire - $autoRefreshSeconds) < 0;
+        return $secondsToExpire > 0 && $secondsToExpire <= $autoRefreshSeconds;
     }
 
     private function assertValidPassword(string $password): void
@@ -974,8 +983,9 @@ class AuthService
             }
         }
 
-        $ttl = $persistent ? $this->persistentCookieTtl($settings, $cookie) : null;
-        if ($ttl !== null) {
+        if (!$persistent) {
+            unset($options['expires']);
+        } elseif (($ttl = $this->persistentCookieTtl($settings, $cookie)) !== null) {
             $options['expires'] = time() + $this->positiveInteger($ttl, 'login_cookie.ttl');
         }
 
@@ -1002,7 +1012,7 @@ class AuthService
             return null;
         }
 
-        $ttl = $refreshToken['expire'] ?? $refreshToken['ttl'] ?? null;
+        $ttl = $refreshToken['expire'] ?? $refreshToken['ttl'] ?? RefreshToken::DEFAULT_TTL;
         $timeSkew = $refreshToken['time_skew'] ?? 0;
         if ((is_int($ttl) || (is_string($ttl) && ctype_digit($ttl)))
             && (is_int($timeSkew) || (is_string($timeSkew) && ctype_digit($timeSkew)))

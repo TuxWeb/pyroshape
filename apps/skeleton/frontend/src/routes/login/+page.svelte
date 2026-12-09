@@ -30,6 +30,7 @@
   let stage = $state<SignInStage>({ name: 'password' });
   let email = $state('');
   let password = $state('');
+  let rememberMe = $state(false);
   let code = $state('');
   let recoveryCode = $state('');
   let error = $state('');
@@ -92,7 +93,7 @@
     try {
       switch (stage.name) {
         case 'password': {
-          const result = await signIn(email, password);
+          const result = await signIn(email, password, rememberMe);
           password = '';
           if (result.authenticated === true) {
             await loadSession();
@@ -168,6 +169,10 @@
           <FormField label="Password">
             <Input bind:value={password} type="password" autocomplete="current-password" required />
           </FormField>
+          <label class="flex items-center gap-2 text-sm text-foreground">
+            <input type="checkbox" bind:checked={rememberMe} class="size-4 accent-primary" />
+            Remember me
+          </label>
         {:else if stage.name === 'totp'}
           <AuthenticatorCode bind:value={code} />
         {:else if stage.name === 'recovery-code'}
@@ -176,7 +181,7 @@
           </FormField>
         {:else if stage.name === 'recovery-confirm'}
           <h2 class="text-lg font-semibold">Set up your replacement authenticator</h2>
-          <AuthenticatorSetup provisioningUri={stage.flow.provisioningUri} manualKey={stage.flow.manualKey} />
+          <AuthenticatorSetup provisioningUri={stage.flow.provisioningUri} />
           <AuthenticatorCode label="Code from the replacement authenticator" bind:value={code} />
         {/if}
 

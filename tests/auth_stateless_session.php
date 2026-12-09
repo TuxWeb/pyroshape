@@ -15,6 +15,10 @@
 declare(strict_types=1);
 
 use TuxWeb\Pyroshape\Core\App;
+use TuxWeb\Pyroshape\Core\Auth\Tokens\RefreshToken;
+use TuxWeb\Pyroshape\Core\Http\EncryptedCookies;
+use Firebase\JWT\JWT;
+use Firebase\JWT\Key;
 use Monolog\Logger;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
@@ -132,8 +136,6 @@ $config = [
         ],
         'jwt_refresh_token' => [
             'secret' => hash('sha256', 'stateless-refresh-secret'),
-            'ttl' => 60 * 60,
-            'auto_refresh' => 0,
             'algorithm' => 'HS256',
         ],
         'jwt_access_token' => [
@@ -143,7 +145,6 @@ $config = [
         ],
         'login_cookie' => [
             'name' => $loginCookieName,
-            'ttl' => 60 * 60,
             'path' => '/',
             'secure' => false,
             'httpOnly' => true,
@@ -254,6 +255,10 @@ if (($refreshedPayload['authenticated'] ?? false) !== true || ($refreshedPayload
 }
 statelessExtractCookie($refreshedSession, $loginCookieName, 'refreshed session');
 
+if (stristr($login->getHeaderLine('Set-Cookie'), '; expires=') !== stristr($refreshedSession->getHeaderLine('Set-Cookie'), '; expires=')) {
+    throw new RuntimeException('An access-only refresh must preserve the remembered cookie expiration.');
+}
+
 $pdo->exec('UPDATE auth_tokens SET revocation_time = CURRENT_TIMESTAMP');
 sleep(2);
 $revokedSession = $slim->handle(statelessJsonRequest('GET', '/api/session', null, statelessExtractCookie($refreshedSession, $loginCookieName, 'refreshed session')));
@@ -262,6 +267,54 @@ $revokedPayload = statelessResponseJson($revokedSession);
 if (($revokedPayload['authenticated'] ?? true) !== false) {
     fwrite(STDERR, "Stateless refresh accepted a revoked refresh token: " . json_encode($revokedPayload) . "\n");
     exit(1);
+}
+
+$credentials = ['email' => $email, 'password' => $password];
+$sessionOnly = $slim->handle(statelessJsonRequest('POST', '/api/auth/login', $credentials));
+statelessAssertStatus($sessionOnly, 200, 'login without Remember me');
+if (stripos($sessionOnly->getHeaderLine('Set-Cookie'), '; expires=') !== false) {
+    throw new RuntimeException('Login without Remember me must use a browser-session cookie.');
+}
+
+$remembered = $slim->handle(statelessJsonRequest('POST', '/api/auth/login', $credentials + ['rememberMe' => true]));
+statelessAssertStatus($remembered, 200, 'remembered login');
+$rememberedCookie = statelessExtractCookie($remembered, $loginCookieName, 'remembered login');
+$cookieSettings = $config['settings']['login_cookie'];
+$key = $config['settings']['jwt_refresh_token']['secret'];
+$bundle = json_decode(EncryptedCookies::decryptCookie(
+    statelessJsonRequest('GET', '/api/session', null, $rememberedCookie), $loginCookieName, $cookieSettings['key'], $cookieSettings['salt']
+), true, flags: JSON_THROW_ON_ERROR);
+$claims = (array) JWT::decode($bundle['refreshToken'], new Key($key, 'HS256'));
+if ($claims['exp'] - $claims['iat'] !== 30 * 86400) {
+    throw new RuntimeException('Default refresh lifetime must be 30 days.');
+}
+
+// Move the remembered login into its last five days while keeping its access token valid.
+$claims['iat'] -= 25 * 86400;
+$claims['nbf'] -= 25 * 86400;
+$claims['exp'] -= 25 * 86400;
+$bundle['refreshToken'] = JWT::encode($claims, $key, 'HS256');
+$bundle['refreshExpiresAt'] = $claims['exp'];
+$pdo->prepare('UPDATE auth_tokens SET token_hash = ?, expiration = ? WHERE jti = ?')
+    ->execute([hash('sha256', $bundle['refreshToken']), gmdate('Y-m-d H:i:s', $claims['exp']), $claims['jti']]);
+$token = new RefreshToken($slim->getContainer());
+$token->loadRefreshTokenFromJWT($bundle['refreshToken']);
+$bundle['accessToken'] = $token->getAccessToken()->getTokenJWT();
+$nearExpiryCookie = explode(';', EncryptedCookies::prepareEncryptedCookie(
+    $loginCookieName, json_encode($bundle, JSON_THROW_ON_ERROR), $cookieSettings['key'], $cookieSettings['salt']
+)->toHeaders()[0], 2)[0];
+$rotated = $slim->handle(statelessJsonRequest('GET', '/api/session', null, $nearExpiryCookie));
+statelessAssertStatus($rotated, 200, 'renewal in the last five days');
+$rotatedCookie = statelessExtractCookie($rotated, $loginCookieName, 'rotated remembered cookie');
+$rotatedBundle = json_decode(EncryptedCookies::decryptCookie(
+    statelessJsonRequest('GET', '/api/session', null, $rotatedCookie), $loginCookieName, $cookieSettings['key'], $cookieSettings['salt']
+), true, flags: JSON_THROW_ON_ERROR);
+$successor = JWT::decode($rotatedBundle['refreshToken'], new Key($key, 'HS256'));
+if ($successor->jti === $claims['jti'] || $successor->exp - $successor->iat !== 30 * 86400
+    || $rotatedBundle['rememberMe'] !== true
+    || !str_contains($rotated->getHeaderLine('Set-Cookie'), gmdate('D, d M Y H:i:s', $successor->exp) . ' GMT')
+) {
+    throw new RuntimeException('Activity within the last five days must renew both the refresh token and remembered cookie.');
 }
 
 echo "auth stateless session ok\n";

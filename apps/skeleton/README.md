@@ -97,7 +97,7 @@ See the [Pyroshape production deployment guide](https://github.com/TuxWeb/pyrosh
 
 #### Optional authenticator sign-in
 
-Apply [`database/migrations/postgresql/002_auth_totp.sql`](database/migrations/postgresql/002_auth_totp.sql) on PostgreSQL or [`database/migrations/002_auth_totp.sql`](database/migrations/002_auth_totp.sql) on MySQL/MariaDB after `001_auth_schema.sql`. Configure the TOTP keyring and open enrollment in the PHP environment. Signed-in users can enroll from **Account security**. The screen displays the QR code, manual key, and a one-time recovery code. Keep the recovery code offline. Users who enroll enter an authenticator code at their next sign-in. [TOTP upgrade and configuration](https://github.com/TuxWeb/pyroshape/blob/v0.10.0/docs/releases/v0.10.0.md)
+Apply [`database/migrations/postgresql/002_auth_totp.sql`](database/migrations/postgresql/002_auth_totp.sql) on PostgreSQL or [`database/migrations/002_auth_totp.sql`](database/migrations/002_auth_totp.sql) on MySQL/MariaDB after `001_auth_schema.sql`. Configure the TOTP keyring and open enrollment in the PHP environment. Signed-in users can enroll from **Account security**. Scan the QR code in your authenticator. The app displays a one-time recovery code after enrollment. Keep the recovery code offline. Users who enroll enter an authenticator code at their next sign-in. [TOTP upgrade and configuration](https://github.com/TuxWeb/pyroshape/blob/v0.10.0/docs/releases/v0.10.0.md)
 
 ## Frontend
 

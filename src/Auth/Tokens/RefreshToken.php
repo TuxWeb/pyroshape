@@ -21,6 +21,9 @@ use stdClass;
 
 class RefreshToken extends GenericToken
 {
+    public const int DEFAULT_TTL = 30 * 86400;
+    public const int DEFAULT_AUTO_REFRESH_WINDOW = 5 * 86400;
+
     private const TOKEN_AUD = 'RT';
     private const SETTINGS_NAME = 'jwt_refresh_token';
 
@@ -40,7 +43,7 @@ class RefreshToken extends GenericToken
             $sub,
             $now,
             $now - $this->tokenTimeSkew($settings),
-            $now + $this->tokenExpire($settings, self::SETTINGS_NAME) + $this->tokenTimeSkew($settings),
+            $now + $this->tokenExpire($settings + ['ttl' => self::DEFAULT_TTL], self::SETTINGS_NAME) + $this->tokenTimeSkew($settings),
             $other
         );
     }
