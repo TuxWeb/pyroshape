@@ -17,7 +17,7 @@
         "monolog/monolog": "^3.13.0",
         "firebase/php-jwt": "^7.2.2",
         "psr/clock": "^1.0",
-        "spomky-labs/otphp": "^11.5.1"
+        "spomky-labs/otphp": "^11.5.2"
     },
     "bin": ["bin/pyroshape-prune-totp.php"],
     "autoload": {

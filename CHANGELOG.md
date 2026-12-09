@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.11.1
+
+- Raised the OTPHP minimum to 11.5.2, which fixes [GHSA-69fx-fc4h-wm83](https://github.com/Spomky-Labs/otphp/security/advisories/GHSA-69fx-fc4h-wm83).
+- Made stateless session validation the default. Apps can explicitly opt in to a live session check on every authenticated request.
+- Defaulted new access tokens to five minutes and refresh tokens to 30 days. Activity in the last five days rotates the refresh token and starts a new lifetime.
+- Added **Remember me** to the starter and demo sign-in forms. The choice carries through TOTP verification and session renewal.
+- Changed the starter's authenticator enrollment and recovery screens to show the QR code without displaying the manual key.
+
+[Compatibility and upgrade instructions](docs/releases/v0.11.1.md)
+
 ## 0.11.0
 
 - Raised the Composer minimums for PHP-DI Slim Bridge, Slim PSR-7, Monolog, and Firebase PHP-JWT.
