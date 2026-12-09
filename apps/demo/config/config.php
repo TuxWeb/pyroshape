@@ -77,7 +77,7 @@ return [
                 'algorithm' => 'HS256',
                 'iss' => 'pyroshape',
                 'time_skew' => 7,
-                'expire' => 600,
+                'expire' => 300,
             ],
             'login_cookie' => [
                 'cookiename' => '_pyroshape_login',

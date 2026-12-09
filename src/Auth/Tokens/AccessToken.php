@@ -23,12 +23,13 @@ class AccessToken extends GenericToken
 {
     private const TOKEN_AUD = 'AT';
     private const SETTINGS_NAME = 'jwt_access_token';
+    private const DEFAULT_TTL = 300;
 
     public function maxExpiration(): int
     {
         $settings = $this->settings(self::SETTINGS_NAME);
 
-        return $this->tokenExpire($settings, self::SETTINGS_NAME) + $this->tokenTimeSkew($settings);
+        return $this->tokenExpire($settings + ['ttl' => self::DEFAULT_TTL], self::SETTINGS_NAME) + $this->tokenTimeSkew($settings);
     }
 
     /**

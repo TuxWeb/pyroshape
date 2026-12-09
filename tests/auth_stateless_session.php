@@ -317,4 +317,19 @@ if ($successor->jti === $claims['jti'] || $successor->exp - $successor->iat !== 
     throw new RuntimeException('Activity within the last five days must renew both the refresh token and remembered cookie.');
 }
 
+$defaultAccessConfigFile = "$tmpDir/test-auth-stateless-$testId-default-access-config.php";
+unset($config['settings']['jwt_access_token']['ttl']);
+file_put_contents($defaultAccessConfigFile, '<?php return ' . var_export($config, true) . ';');
+$defaultAccessApp = (new App($defaultAccessConfigFile))->getSlimApp();
+$defaultAccessLogin = $defaultAccessApp->handle(statelessJsonRequest('POST', '/api/auth/login', $credentials));
+statelessAssertStatus($defaultAccessLogin, 200, 'login using the default access lifetime');
+$defaultAccessCookie = statelessExtractCookie($defaultAccessLogin, $loginCookieName, 'default access lifetime');
+$defaultAccessBundle = json_decode(EncryptedCookies::decryptCookie(
+    statelessJsonRequest('GET', '/api/session', null, $defaultAccessCookie), $loginCookieName, $cookieSettings['key'], $cookieSettings['salt']
+), true, flags: JSON_THROW_ON_ERROR);
+$access = JWT::decode($defaultAccessBundle['accessToken'], new Key($config['settings']['jwt_access_token']['secret'], 'HS256'));
+if ($access->exp - $access->iat !== 300) {
+    throw new RuntimeException('Default access lifetime must be five minutes.');
+}
+
 echo "auth stateless session ok\n";

@@ -82,6 +82,8 @@ If you previously added the `repositories.pyroshape` GitHub entry, run `composer
 
 Ordinary requests use stateless session validation by default. Set `settings.auth.sessionMode` to `stateful` if your application requires a live refresh-session check on every authenticated request. The refresh token lasts 30 days by default. Activity in its last five days rotates it while it is still valid. **Remember me** makes the encrypted login cookie persist across browser restarts until refresh expiry. [Session configuration](skills/pyroshape-app/references/core-contracts.md#stateless-sessions-and-forced-logout)
 
+New access tokens default to five minutes, plus the configured JWT clock skew. When the access token expires, Core can issue a new one while the refresh session remains valid.
+
 ## Deploy an app
 
 Build the application from its lockfiles, validate the exact artifact, and check the app through its public URL after activation. The [production deployment guide](docs/operations/deploy-app.md) covers preflight failures, runtime settings, smoke checks, and rollback for developers and coding agents.
